@@ -21,7 +21,26 @@ import espanso_file  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOKEN = secrets.token_hex(16)
+SETTINGS_FILE = os.path.join(espanso_file.LOCALAPPDATA, "EspansoUI", "settings.json")
 last_ping = time.time()
+
+
+def saved_lang():
+    """اللغة المحفوظة، أو نص فارغ في أول تشغيل فتتبع الواجهة لغة النظام."""
+    try:
+        with open(SETTINGS_FILE, encoding="utf-8") as f:
+            lang = json.load(f)["lang"]
+        return lang if lang in ("ar", "en") else ""
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
+
+
+def save_lang(lang):
+    if lang in ("ar", "en"):
+        os.makedirs(os.path.dirname(SETTINGS_FILE), exist_ok=True)
+        with open(SETTINGS_FILE, "w", encoding="utf-8") as f:
+            json.dump({"lang": lang}, f)
+    return {}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -47,19 +66,27 @@ class Handler(BaseHTTPRequestHandler):
         host = self.headers.get("Host", "")
         return host.startswith("127.0.0.1:") and self.headers.get("X-Token") == TOKEN
 
+    def _reply(self, action, **extra):
+        """ينفّذ الطلب ويرد دائمًا، حتى عند خطأ لم نتوقعه."""
+        try:
+            result = {"ok": True, **action()}
+        except espanso_file.AppError as e:
+            result = {"ok": False, "error": e.text(self._lang()),
+                      "readonly": isinstance(e, espanso_file.UnsupportedFile),
+                      "conflict": isinstance(e, espanso_file.Conflict)}
+        except Exception as e:
+            prefix = "Unexpected error" if self._lang() == "en" else "خطأ غير متوقع"
+            result = {"ok": False, "error": f"{prefix}: {e}"}
+        self._json(200, {**result, **extra})
+
     def do_GET(self):
         global last_ping
         if self.path == "/":
             with open(os.path.join(HERE, "index.html"), encoding="utf-8") as f:
-                html = f.read().replace("__TOKEN__", TOKEN)
+                html = f.read().replace("__TOKEN__", TOKEN).replace("__LANG__", saved_lang())
             self._send(200, html, "text/html; charset=utf-8")
         elif self.path == "/api/matches" and self._allowed():
-            try:
-                self._json(200, {"ok": True, "matches": espanso_file.load(),
-                                 "file": espanso_file.MATCH_FILE})
-            except espanso_file.UnsupportedFile as e:
-                self._json(200, {"ok": False, "readonly": True, "error": e.text(self._lang()),
-                                 "file": espanso_file.MATCH_FILE})
+            self._reply(espanso_file.load, file=espanso_file.MATCH_FILE)
         elif self.path == "/api/ping" and self._allowed():
             last_ping = time.time()
             self._json(200, {"ok": True})
@@ -67,18 +94,11 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, "not found", "text/plain")
 
     def do_POST(self):
-        if self.path != "/api/save" or not self._allowed():
+        actions = {"/api/save": espanso_file.change, "/api/lang": save_lang}
+        if self.path not in actions or not self._allowed():
             return self._send(403, "forbidden", "text/plain")
-        try:
-            length = int(self.headers.get("Content-Length", 0))
-            data = json.loads(self.rfile.read(length).decode("utf-8"))
-            saved = espanso_file.save(data["matches"])
-            self._json(200, {"ok": True, "matches": saved})
-        except espanso_file.AppError as e:
-            self._json(200, {"ok": False, "error": e.text(self._lang())})
-        except Exception as e:  # أي خطأ آخر يُعرض للمستخدم ولا يوقف البرنامج
-            prefix = "Unexpected error" if self._lang() == "en" else "خطأ غير متوقع"
-            self._json(200, {"ok": False, "error": f"{prefix}: {e}"})
+        body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        self._reply(lambda: actions[self.path](**json.loads(body.decode("utf-8"))))
 
 
 def find_edge():
@@ -105,8 +125,11 @@ def find_window():
         if user32.IsWindowVisible(hwnd):
             buf = ctypes.create_unicode_buffer(256)
             user32.GetWindowTextW(hwnd, buf, 256)
+            kind = ctypes.create_unicode_buffer(64)
+            user32.GetClassNameW(hwnd, kind, 64)
             # Windows قد يضيف علامات اتجاه حول العنوان العربي
-            if buf.value.strip("\u202a\u202b\u202c\u200e\u200f") in WINDOW_TITLES:
+            if buf.value.strip("\u202a\u202b\u202c\u200e\u200f") in WINDOW_TITLES \
+                    and kind.value.startswith("Chrome_WidgetWin"):  # لا مجلد بالاسم نفسه
                 found.append(hwnd)
                 return False
         return True
@@ -126,6 +149,11 @@ def bring_existing_to_front():
             user32.SetForegroundWindow(hwnd)
             return
         time.sleep(0.25)
+
+
+def in_use():
+    """Edge يبطئ نبضات النافذة المصغّرة، فوجود النافذة يكفي لإبقاء البرنامج."""
+    return time.time() - last_ping < 8 or find_window() is not None
 
 
 def main():
@@ -155,7 +183,7 @@ def main():
     # الواجهة ترسل نبضة كل ثانيتين، فإذا أُغلقت النافذة يتوقف البرنامج وحده
     global last_ping
     last_ping = time.time() + 20  # مهلة لفتح النافذة أول مرة
-    while time.time() - last_ping < 8:
+    while in_use():
         time.sleep(1)
     server.shutdown()
 

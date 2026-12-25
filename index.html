@@ -4,54 +4,75 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اختصاراتي</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231a2233%22/%3E%3Crect x=%229%22 y=%229%22 width=%2246%22 height=%2246%22 rx=%2210%22 fill=%22%23232a36%22 stroke=%22%234f8cff%22 stroke-width=%224%22/%3E%3Ccircle cx=%2232%22 cy=%2224.5%22 r=%225%22 fill=%22%23fff%22/%3E%3Cpath d=%22M27 38a5 5 0 1 1 9.6 1.9C35.4 43.5 33 46.6 29.5 48.5l-1.8-2.4c1.5-1 2.5-2.1 3-3.3A5 5 0 0 1 27 38z%22 fill=%22%23fff%22/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #f4f5f7; --card: #ffffff; --text: #1d2330; --muted: #6b7280;
-    --line: #e3e6eb; --accent: #2563eb; --accent-text: #ffffff;
-    --danger: #dc2626; --warn-bg: #fff7e6; --warn: #9a5b00;
-    --ok-bg: #e8f7ee; --ok: #16794a; --err-bg: #fdecec;
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2330; --muted: #5d6470;
+    --line: #e3e6eb; --field: #7f8794; --accent: #2563eb; --accent-text: #ffffff;
+    --danger: #c81e1e; --warn-bg: #fff7e6; --warn: #8a5200;
+    --ok-bg: #e8f7ee; --ok: #16704a; --err-bg: #fdecec;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #14171c; --card: #1e232b; --text: #e7eaf0; --muted: #9aa3b2;
-      --line: #2e3540; --accent: #4f8cff; --danger: #f26b6b;
+      --line: #2e3540; --field: #758195; --accent: #4f8cff; --accent-text: #0b1220; --danger: #f58585;
       --warn-bg: #3a2e14; --warn: #f5c46b; --ok-bg: #163324; --ok: #6fdc9f; --err-bg: #3a1c1c;
     }
   }
   * { box-sizing: border-box; }
+  html { scroll-padding-bottom: 80px; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
     font: 15px/1.6 "Segoe UI", Tahoma, sans-serif;
   }
-  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  /* المساحة السفلى تترك آخر اختصار ظاهرًا فوق شريط الرسائل */
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 96px; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   h1 { font-size: 20px; margin: 0; }
   button.lang { padding: 4px 12px; font-size: 13px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-  .form { display: grid; grid-template-columns: 200px 1fr; gap: 12px; }
+  .form { padding: 8px 0; background: var(--bg); }
+  .fields { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; }
   label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
   input, textarea {
     width: 100%; font: inherit; color: var(--text); background: var(--bg);
-    border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
+    border: 1px solid var(--field); border-radius: 8px; padding: 9px 11px;
   }
-  textarea { min-height: 44px; height: 44px; resize: vertical; }
+  /* الحد الأعلى يمنع النص الطويل من دفع زر الحفظ خارج النافذة */
+  textarea { min-height: 44px; field-sizing: content; max-height: 30vh; resize: vertical; }
   input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button:focus-visible, .word input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .word { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; width: fit-content; cursor: pointer; }
+  .word input { width: 16px; height: 16px; margin: 4px 0 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+  .word .name { color: var(--text); font-size: 15px; white-space: nowrap; }
+  .word:has(:disabled), .word :disabled { cursor: not-allowed; }
+  /* لاصقة بأسفل النافذة: يبقى الحفظ ظاهرًا وإن طال النموذج عن نافذة قصيرة */
+  .form .actions { position: sticky; bottom: 0; background: var(--card); }
   .actions { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
   button {
     font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--text);
     border-radius: 8px; padding: 7px 16px; cursor: pointer;
   }
+  button:hover:enabled { border-color: var(--muted); }
+  button:active:enabled { transform: translateY(1px); }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
   button.danger { color: var(--danger); }
-  button:disabled { opacity: .5; cursor: default; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
   .hint { font-size: 13px; color: var(--muted); }
-  .warn { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 6px 10px; font-size: 13px; margin-top: 10px; }
-  .msg { border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 14px; }
+  .warn { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 6px 10px; font-size: 13px; margin-top: 10px; white-space: pre-line; overflow-wrap: anywhere; }
+  .msg { border-radius: 8px; padding: 8px 12px; font-size: 14px; overflow-wrap: anywhere; }
   .msg.ok { background: var(--ok-bg); color: var(--ok); }
   .msg.err { background: var(--err-bg); color: var(--danger); }
-  .list-head { display: flex; justify-content: space-between; align-items: center; margin: 22px 0 8px; gap: 10px; }
+  #banner { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 8px 0 4px; }
+  #banner button { flex: none; }
+  #error { margin-top: 10px; }
+  .list-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; gap: 12px; }
   .list-head h2 { font-size: 16px; margin: 0; }
-  .item { display: grid; grid-template-columns: 160px 1fr auto; gap: 12px; align-items: center;
+  .search { display: flex; align-items: center; gap: 8px; flex: 0 1 280px; }
+  .search label { margin: 0; }
+  .search input { background: var(--card); padding: 6px 11px; }
+  #list { padding: 0; margin: 0; list-style: none; }
+  .item { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: 12px; align-items: center;
           padding: 10px 14px; border-bottom: 1px solid var(--line); }
   .item:last-child { border-bottom: 0; }
   .item.editing { background: var(--bg); }
@@ -59,54 +80,126 @@
   .replace { white-space: pre-wrap; word-break: break-word; unicode-bidi: plaintext; text-align: start; }
   .item .btns { display: flex; gap: 6px; }
   .item .btns button { padding: 4px 10px; font-size: 13px; }
-  .empty { padding: 24px; text-align: center; color: var(--muted); }
+  .badge { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; }
+  .empty { padding: 24px; text-align: center; color: var(--muted); overflow-wrap: anywhere; }
   .file { font-size: 12px; color: var(--muted); margin-top: 18px; direction: ltr; text-align: left; word-break: break-all; }
+  #lockedNote { margin: 8px 0 0; }
+  /* الرسائل وزر العودة إلى النموذج: ظاهرة أينما وصل التمرير */
+  .dock {
+    position: fixed; bottom: 12px; inset-inline: 16px; max-width: 728px; margin: 0 auto; z-index: 3;
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; pointer-events: none;
+  }
+  .dock > * { pointer-events: auto; border: 1px solid var(--line); }
+  .dock .msg { flex: 1 1 260px; }
+  #undoBar { display: flex; gap: 8px; align-items: center; background: var(--text); color: var(--bg); padding-block: 5px; }
+  #undoBar span { flex: 1; }
+  #undoBar button { padding: 4px 12px; font-size: 13px; background: none; color: inherit; border-color: currentColor; }
+  #undoBar button:focus-visible { outline-color: currentColor; }
+  dialog { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 20px; max-width: min(420px, calc(100vw - 32px)); }
+  dialog::backdrop { background: rgb(0 0 0 / .45); }
+  dialog h2 { font-size: 16px; margin: 0 0 6px; }
+  dialog p { margin: 0; }
   [hidden] { display: none !important; }
+  /* النموذج يبقى أمامك مع القائمة الطويلة، إلا في نافذة قصيرة لا تتسع للاثنين */
+  @media (min-width: 601px) and (min-height: 500px) {
+    .form { position: sticky; top: 0; z-index: 2; }
+  }
   @media (max-width: 600px) {
-    .form { grid-template-columns: 1fr; }
-    .item { grid-template-columns: 1fr; gap: 4px; }
+    main { padding-top: 10px; }
+    .fields { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .card.pad { padding: 10px 12px; }
+    .item { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+    .item .replace { grid-column: 1 / -1; grid-row: 2; }
+  }
+  @media (max-width: 600px) and (max-height: 500px) {
+    .fields { grid-template-columns: 130px minmax(0, 1fr); }
+    .word, .actions { margin-top: 8px; }
+  }
+  @media (pointer: coarse) {
+    button, .item .btns button, #undoBar button, button.lang, .word { min-height: 44px; }
+    .word { align-items: center; }
   }
 </style>
 </head>
 <body>
 <main>
-  <div class="top">
+  <header class="top">
     <h1 data-t="title">اختصاراتي</h1>
     <button id="lang" class="lang" type="button">English</button>
+  </header>
+  <div id="banner" class="msg err" role="alert" hidden>
+    <span id="bannerText"></span>
+    <button id="retry" type="button" data-t="retry">إعادة المحاولة</button>
   </div>
-  <div id="msg" class="msg" hidden></div>
 
-  <div class="card">
-    <div class="form">
-      <div>
-        <label for="trigger" data-t="trigger">الاختصار</label>
-        <input id="trigger" dir="auto" autocomplete="off" spellcheck="false" placeholder=";sig">
+  <section class="form" id="form">
+    <div class="card pad">
+      <div class="fields">
+        <div>
+          <label for="trigger" data-t="trigger">الاختصار</label>
+          <input id="trigger" dir="auto" autocomplete="off" spellcheck="false" placeholder=";sig" aria-describedby="warn error">
+        </div>
+        <div>
+          <label for="replace" data-t="replace">الجملة كاملة</label>
+          <textarea id="replace" dir="auto" aria-describedby="error"></textarea>
+        </div>
       </div>
-      <div>
-        <label for="replace" data-t="replace">الجملة كاملة</label>
-        <textarea id="replace" dir="auto"></textarea>
+      <label class="word">
+        <input id="word" type="checkbox">
+        <span class="name" data-t="word">كلمة كاملة فقط</span>
+        <span id="wordHint"></span>
+      </label>
+      <div id="warn" class="warn" role="status" hidden></div>
+      <div id="error" class="msg err" role="alert" hidden></div>
+      <div class="actions">
+        <button id="save" type="button" class="primary">إضافة</button>
+        <button id="cancel" type="button" data-t="cancel" hidden>إلغاء التعديل</button>
+        <span class="hint" data-t="hint">Ctrl + Enter للحفظ السريع</span>
       </div>
     </div>
-    <div id="warn" class="warn" hidden></div>
-    <div class="actions">
-      <button id="save" class="primary">إضافة</button>
-      <button id="cancel" data-t="cancel" hidden>إلغاء التعديل</button>
-      <span class="hint" data-t="hint">Ctrl + Enter للحفظ السريع</span>
-    </div>
-  </div>
+  </section>
 
   <div class="list-head">
-    <h2 id="count"></h2>
+    <h2 id="count" aria-live="polite"></h2>
+    <div class="search" id="searchBox" hidden>
+      <label for="search" data-t="search">بحث</label>
+      <input id="search" type="search" dir="auto" autocomplete="off" spellcheck="false">
+    </div>
   </div>
-  <div class="card" style="padding:0" id="list"></div>
+  <ul class="card" id="list"></ul>
+  <p class="hint" id="lockedNote" data-t="lockedNote" hidden></p>
   <div class="file" id="file"></div>
 </main>
 
+<div class="dock">
+  <button id="toForm" type="button" class="primary" hidden></button>
+  <div id="undoBar" class="msg" role="status" hidden>
+    <span id="undoText"></span>
+    <button id="undo" type="button" data-t="undo">تراجع</button>
+    <button id="undoClose" type="button" data-t="close">إغلاق</button>
+  </div>
+  <div id="msg" class="msg" role="status" hidden></div>
+</div>
+
+<dialog id="leave" aria-labelledby="leaveTitle">
+  <h2 id="leaveTitle" data-t="leaveTitle"></h2>
+  <p data-t="leaveText"></p>
+  <div class="actions">
+    <button id="stay" type="button" class="primary" data-t="stay" autofocus></button>
+    <button id="discard" type="button" class="danger" data-t="discard"></button>
+  </div>
+</dialog>
+
 <script>
 const TOKEN = "__TOKEN__";
+const SAVED_LANG = "__LANG__";
 let matches = [];
+let version = "";
 let editIndex = -1;
-let readonly = false;
+let ready = false;  // صارت القائمة معروضة ويجوز الحفظ
+let deleted = "";      // الاختصار الذي يعرض شريط التراجع استعادته
+let deletedAt = 0;
+let base = { trigger: "", replace: "", word: false };  // ما كان في النموذج قبل أن يكتب المستخدم
 
 // ---------- اللغة ----------
 const STRINGS = {
@@ -115,65 +208,103 @@ const STRINGS = {
     trigger: "الاختصار",
     replace: "الجملة كاملة",
     replacePh: "مثال: مع خالص التحية",
+    word: "كلمة كاملة فقط",
+    wordHint: "ينطلق بعد مسافة أو علامة ترقيم، لا وسط كلمة أطول",
+    wordFixed: "لهذا الاختصار ضبط خاص في الملف (left_word أو right_word)، وسيبقى كما هو",
     add: "إضافة",
     saveEdit: "حفظ التعديل",
     cancel: "إلغاء التعديل",
     hint: "Ctrl + Enter للحفظ السريع",
     edit: "تعديل",
     del: "حذف",
+    undo: "تراجع",
+    close: "إغلاق",
+    retry: "إعادة المحاولة",
+    search: "بحث",
+    toForm: "إضافة اختصار",
+    toEdit: "العودة إلى التعديل",
     empty: "أضف أول اختصار من الأعلى",
+    loading: "جارٍ قراءة الملف…",
+    noResult: q => "لا اختصار فيه «" + q + "»",
     otherLang: "English",
+    advanced: "متقدم",
+    lockedNote: "الاختصار «المتقدم» فيه خيارات لا تعرضها هذه النافذة، ويُعدَّل في الملف نفسه.",
     count: n => n === 0 ? "لا توجد اختصارات" : n === 1 ? "اختصار واحد" : n === 2 ? "اختصاران"
       : n <= 10 ? String(n) + " اختصارات" : String(n) + " اختصارًا",
+    countOf: (n, all) => String(n) + " من " + String(all),
     warnDup: "هذا الاختصار موجود من قبل.",
     warnSpace: "انتبه: في الاختصار مسافة في البداية أو النهاية.",
-    warnShort: t => "اختصار قصير من حروف فقط قد ينطلق وأنت تكتب كلمات عادية. يُفضَّل أن يبدأ برمز مثل ; أو : (مثال: ;" + t + ")",
+    warnShort: t => "اختصار قصير من حروف فقط قد ينطلق وأنت تكتب كلمات عادية. ابدأه برمز مثل ; أو : (مثال: " + t + ")، أو فعّل «كلمة كاملة فقط».",
+    warnBlocks: (a, b, fix) => "«" + a + "» ينطلق قبل أن تكمل كتابة «" + b + "»، فلن يعمل «" + b + "». "
+      + (fix ? "فعّل «كلمة كاملة فقط» في «" + a + "»، أو غيّر أحدهما." : "غيّر أحدهما."),
     needTrigger: "اكتب الاختصار أولًا",
     needReplace: "اكتب الجملة الكاملة",
     exists: t => "الاختصار «" + t + "» موجود من قبل",
     saved: "تم حفظ التعديل",
     added: t => "تمت إضافة «" + t + "»، جرّبه الآن في أي برنامج",
-    confirmDel: t => "حذف الاختصار «" + t + "»؟",
-    deleted: "تم الحذف",
-    readonly: e => "لن أعدّل الملف لأنه يحتوي على صيغة لا تدعمها الواجهة، حتى لا يتلف. التفاصيل: " + e,
+    deleted: t => "حُذف «" + t + "»",
+    restored: t => "عاد «" + t + "» إلى مكانه",
+    offline: "البرنامج متوقف، فلم يُحفظ شيء. ما كتبته باقٍ هنا: انسخه، ثم أغلق النافذة وافتح البرنامج من جديد.",
+    badReply: "رد البرنامج بشيء غير مفهوم. أعد المحاولة، وإن تكرر فأغلق النافذة وافتح البرنامج من جديد.",
+    readonly: e => "لن أعدّل الملف حتى لا يتلف. " + e,
+    leaveTitle: "في النموذج كتابة لم تُحفظ",
+    leaveText: "إن تابعت ضاع ما كتبته.",
+    stay: "أكمل الكتابة",
+    discard: "تجاهل ما كتبته",
   },
   en: {
     title: "My Shortcuts",
     trigger: "Shortcut",
     replace: "Full text",
     replacePh: "e.g. Best regards",
+    word: "Whole word only",
+    wordHint: "Fires after a space or punctuation, not inside a longer word",
+    wordFixed: "This shortcut has its own setting in the file (left_word or right_word), which stays as it is",
     add: "Add",
     saveEdit: "Save changes",
     cancel: "Cancel editing",
     hint: "Ctrl + Enter to save",
     edit: "Edit",
     del: "Delete",
+    undo: "Undo",
+    close: "Close",
+    retry: "Try again",
+    search: "Search",
+    toForm: "Add a shortcut",
+    toEdit: "Back to editing",
     empty: "Add your first shortcut above",
+    loading: "Reading the file…",
+    noResult: q => "No shortcut contains “" + q + "”",
     otherLang: "عربي",
+    advanced: "Advanced",
+    lockedNote: "“Advanced” shortcuts use options this window doesn't show. Edit them in the file itself.",
     count: n => n === 0 ? "No shortcuts" : n === 1 ? "1 shortcut" : String(n) + " shortcuts",
+    countOf: (n, all) => String(n) + " of " + String(all),
     warnDup: "This shortcut already exists.",
     warnSpace: "Careful: the shortcut starts or ends with a space.",
-    warnShort: t => "A short letters-only shortcut may fire while typing normal words. Better start it with a symbol like ; or : (e.g. ;" + t + ")",
+    warnShort: t => "A short letters-only shortcut may fire while typing normal words. Start it with a symbol like ; or : (e.g. " + t + "), or turn on “Whole word only”.",
+    warnBlocks: (a, b, fix) => "“" + a + "” fires before you finish typing “" + b + "”, so “" + b + "” will not work. "
+      + (fix ? "Turn on “Whole word only” for “" + a + "”, or change one of them." : "Change one of them."),
     needTrigger: "Type the shortcut first",
     needReplace: "Type the full text",
     exists: t => "The shortcut “" + t + "” already exists",
     saved: "Changes saved",
     added: t => "Added “" + t + "”. Try it now in any app",
-    confirmDel: t => "Delete the shortcut “" + t + "”?",
-    deleted: "Deleted",
-    readonly: e => "The file won't be changed because it contains syntax the UI doesn't support, so it can't be damaged. Details: " + e,
+    deleted: t => "Deleted “" + t + "”",
+    restored: t => "“" + t + "” is back in its place",
+    offline: "The app has stopped, so nothing was saved. Your text is still here: copy it, then close this window and open the app again.",
+    badReply: "The app sent an unexpected reply. Try again. If it repeats, close this window and open the app again.",
+    readonly: e => "The file won't be changed, so it can't be damaged. " + e,
+    leaveTitle: "The form has unsaved text",
+    leaveText: "If you continue, what you typed will be lost.",
+    stay: "Keep writing",
+    discard: "Discard my text",
   },
 };
 
-function pickLang() {
-  try {
-    const saved = localStorage.getItem("lang");
-    if (saved === "ar" || saved === "en") return saved;
-  } catch (e) {}
-  return (navigator.language || "").toLowerCase().startsWith("ar") ? "ar" : "en";
-}
-let lang = pickLang();
+let lang = SAVED_LANG || ((navigator.language || "").toLowerCase().startsWith("ar") ? "ar" : "en");
 const T = () => STRINGS[lang];
+const iso = text => "\u2068" + text + "\u2069";  // يعزل اتجاه ;sig وسط جملة عربية
 
 function applyLang() {
   const s = T();
@@ -182,17 +313,30 @@ function applyLang() {
   document.title = s.title;
   document.querySelectorAll("[data-t]").forEach(el => (el.textContent = s[el.dataset.t]));
   $("replace").placeholder = s.replacePh;
-  $("save").textContent = editIndex >= 0 ? s.saveEdit : s.add;
   $("lang").textContent = s.otherLang;
-  checkWarn();
+  $("undoText").textContent = s.deleted(iso(deleted));
+  showMode();
   render();
 }
 
 // ---------- الواجهة ----------
 const $ = id => document.getElementById(id);
-const api = (path, opts = {}) =>
-  fetch(path, { ...opts, headers: { "X-Token": TOKEN, "X-Lang": lang, "Content-Type": "application/json" } })
-    .then(r => r.json());
+
+// يرجع دائمًا ردًا فيه ok، فلا يتوقف زر ولا تضيع رسالة إن تعطل البرنامج
+async function api(path, body) {
+  let reply;
+  try {
+    reply = await fetch(path, {
+      method: body ? "POST" : "GET",
+      headers: { "X-Token": TOKEN, "X-Lang": lang, "Content-Type": "application/json" },
+      body: body && JSON.stringify(body),
+    });
+  } catch (e) {
+    return { ok: false, error: T().offline };
+  }
+  const res = await reply.json().catch(() => null);
+  return typeof res?.ok === "boolean" ? res : { ok: false, error: T().badReply };
+}
 
 function showMsg(text, ok) {
   const m = $("msg");
@@ -203,151 +347,282 @@ function showMsg(text, ok) {
   if (ok) showMsg.t = setTimeout(() => (m.hidden = true), 3000);
 }
 
+function showError(text) {
+  $("error").textContent = text;
+  $("error").hidden = !text;
+}
+
+// بحث يتجاهل الهمزات والتشكيل: NFD يفصلها عن الحرف فنحذفها
+const fold = text => text.normalize("NFD").replace(/[\p{M}\u0640\u0621]/gu, "")
+  .replace(/\u0671/g, "\u0627").replace(/\u0649/g, "\u064a").replace(/\u0629/g, "\u0647").toLowerCase();
+
 function render() {
   const s = T();
-  $("count").textContent = s.count(matches.length);
+  const query = $("search").value.trim();
+  const found = matches.map((m, i) => i)
+    .filter(i => fold(matches[i].trigger + "\n" + matches[i].replace).includes(fold(query)));
+  $("count").textContent = !ready ? "" : query ? s.countOf(found.length, matches.length) : s.count(matches.length);
+  $("searchBox").hidden = !matches.length;
+  $("lockedNote").hidden = !found.some(i => matches[i].locked);
   const list = $("list");
-  list.innerHTML = "";
-  if (!matches.length) {
-    const empty = document.createElement("div");
+  list.replaceChildren();
+  list.hidden = !ready && !$("banner").hidden;
+  if (!found.length) {
+    const empty = document.createElement("li");
     empty.className = "empty";
-    empty.textContent = s.empty;
+    empty.textContent = !ready ? s.loading : query ? s.noResult(iso(query)) : s.empty;
     list.append(empty);
     return;
   }
-  matches.forEach((m, i) => {
-    const row = document.createElement("div");
+  found.forEach(i => {
+    const m = matches[i];
+    const row = document.createElement("li");
+    row.dataset.index = i;
     row.className = "item" + (i === editIndex ? " editing" : "");
     const t = document.createElement("div"); t.className = "trigger"; t.textContent = m.trigger;
     const r = document.createElement("div"); r.className = "replace"; r.textContent = m.replace;
     const b = document.createElement("div"); b.className = "btns";
-    const edit = document.createElement("button"); edit.textContent = s.edit;
-    edit.onclick = () => startEdit(i);
-    const del = document.createElement("button"); del.textContent = s.del; del.className = "danger";
-    del.onclick = () => remove(i);
-    edit.disabled = del.disabled = readonly;
-    b.append(edit, del);
+    if (m.locked) {
+      const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = s.advanced;
+      b.append(badge);
+    } else {
+      const edit = document.createElement("button"); edit.type = "button"; edit.textContent = s.edit;
+      edit.setAttribute("aria-label", s.edit + " " + m.trigger);
+      edit.onclick = () => guard(() => startEdit(i));
+      const del = document.createElement("button"); del.type = "button"; del.textContent = s.del; del.className = "danger";
+      del.setAttribute("aria-label", s.del + " " + m.trigger);
+      del.onclick = () => remove(i);
+      edit.disabled = !ready;
+      del.disabled = !ready || i === editIndex;
+      b.append(edit, del);
+    }
     row.append(t, r, b);
     list.append(row);
   });
 }
 
-function checkWarn() {
-  const s = T();
-  const t = $("trigger").value;
-  const w = $("warn");
-  let text = "";
-  const dup = matches.findIndex(m => m.trigger === t);
-  if (t && dup !== -1 && dup !== editIndex) text = s.warnDup;
-  else if (t.trim() !== t && t) text = s.warnSpace;
-  else if (/^[\p{L}\p{N}]{1,2}$/u.test(t)) text = s.warnShort(t);
-  w.textContent = text;
-  w.hidden = !text;
-}
-
-async function persist(next, okText) {
-  const res = await api("/api/save", { method: "POST", body: JSON.stringify({ matches: next }) });
-  if (res.ok) {
-    matches = res.matches;
-    showMsg(okText, true);
-    return true;
+// ---------- التنبيهات ----------
+// هل ينطلق a قبل أن تكتمل كتابة b؟ محرك Espanso ينفّذ أول اختصار يكتمل ثم ينسى ما كُتب
+// قبله، فيُمنع كل اختصار يحوي اختصارًا أقصر ينتهي قبله (espanso-match/src/rolling/matcher.rs).
+// shortcut: يفترض الفواصل الافتراضية، فإن غيّر المستخدم word_separators في إعداد Espanso فاقرأها منه
+const SEPARATORS = " ,;:.?!(){}[]<>'\"\r\t\n\f\u00a0";
+function blocks(a, b) {
+  const left = a.left_word ?? a.word, right = a.right_word ?? a.word;
+  const same = text => a.propagate_case ? text.toLowerCase() : text;
+  const short = same(a.trigger), long = same(b.trigger);
+  const longEnd = long.length + ((b.right_word ?? b.word) ? 1 : 0);
+  for (let at = long.indexOf(short); at !== -1; at = long.indexOf(short, at + 1)) {
+    const end = at + short.length;
+    if (left && at > 0 && !SEPARATORS.includes(long[at - 1])) continue;
+    if (right && end < long.length && !SEPARATORS.includes(long[end])) continue;
+    if (end + (right ? 1 : 0) < longEnd) return true;
   }
-  showMsg(res.error, false);
   return false;
 }
 
-async function submit() {
-  if (readonly) return;
+function checkWarn() {
   const s = T();
-  const trigger = $("trigger").value;
-  const replace = $("replace").value;
-  if (!trigger.trim()) { showMsg(s.needTrigger, false); $("trigger").focus(); return; }
-  if (!replace) { showMsg(s.needReplace, false); $("replace").focus(); return; }
-  const dup = matches.findIndex(m => m.trigger === trigger);
-  if (dup !== -1 && dup !== editIndex) { showMsg(s.exists(trigger), false); return; }
-
-  const next = matches.map(m => ({ ...m }));
-  let okText;
-  if (editIndex >= 0) {
-    next[editIndex] = { ...next[editIndex], trigger, replace };
-    okText = s.saved;
-  } else {
-    next.push({ trigger, replace });
-    okText = s.added(trigger);
+  const t = $("trigger").value;
+  const me = { ...matches[editIndex], trigger: t, word: $("word").checked };
+  const others = matches.filter((_, i) => i !== editIndex)
+    .flatMap(m => (m.triggers ?? [m.trigger]).map(trigger => ({ ...m, trigger })));
+  const lines = [];
+  if (t && others.some(m => m.trigger === t)) lines.push(s.warnDup);
+  else if (t.trim()) {
+    if (t.trim() !== t) lines.push(s.warnSpace);
+    else if (/^[\p{L}\p{N}]{1,2}$/u.test(t) && !me.word) lines.push(s.warnShort(iso(";" + t)));
+    const pairs = [...others.filter(m => blocks(m, me)).map(m => [m, me]),
+                   ...others.filter(m => blocks(me, m)).map(m => [me, m])];
+    pairs.slice(0, 2).forEach(([a, b]) =>
+      lines.push(s.warnBlocks(iso(a.trigger), iso(b.trigger), !a.word && !blocks({ ...a, word: true }, b))));
   }
+  $("warn").textContent = lines.join("\n");
+  $("warn").hidden = !lines.length;
+}
+
+// ---------- النموذج ----------
+const FIELDS = [["trigger", "value"], ["replace", "value"], ["word", "checked"]];
+const dirty = () => FIELDS.some(([key, prop]) => $(key)[prop] !== base[key]);
+
+function fill(item, keepTyped) {
+  for (const [key, prop] of FIELDS) {
+    const typed = $(key)[prop], keep = keepTyped && typed !== base[key];
+    $(key)[prop] = item[key] ?? (key === "word" ? false : "");
+    base[key] = $(key)[prop];  // الخانة قد تبدّل نهايات الأسطر، فنقارن بما صار فيها
+    if (keep) $(key)[prop] = typed;
+  }
+}
+
+function showMode() {
+  const s = T(), editing = editIndex >= 0;
+  const fixed = editing && ("left_word" in matches[editIndex] || "right_word" in matches[editIndex]);
+  $("save").textContent = editing ? s.saveEdit : s.add;
+  $("save").disabled = !ready;
+  $("cancel").hidden = !editing;
+  $("word").disabled = fixed;
+  $("wordHint").textContent = fixed ? s.wordFixed : s.wordHint;
+  $("toForm").textContent = editing ? s.toEdit : s.toForm;
+  checkWarn();
+}
+
+// يستبدل القائمة ويبقي التعديل الجاري على اختصاره وإن تغيّر مكانه. shift فرق مكانه إن كان
+// التغيير منا، وبدونه تغيّر الملف من الخارج فنبحث عن الاختصار نفسه
+function setMatches(res, shift) {
+  const editing = matches[editIndex];
+  matches = res.matches;
+  version = res.version;
+  if (editing) {
+    const same = matches.map((m, i) => i).filter(i => matches[i].trigger === editing.trigger && !matches[i].locked);
+    editIndex = shift !== undefined ? editIndex + shift
+      : same.length === 1 ? same[0] : same.find(i => matches[i].replace === editing.replace) ?? -1;
+    if (editIndex >= 0) fill(matches[editIndex], true);
+    else base = { trigger: "", replace: "", word: false };  // حُذف من الخارج، فيبقى المكتوب ليُضاف
+  }
+  showMode();
+}
+
+async function change(body) {
+  const res = await api("/api/save", { ...body, version });
+  if (res.ok) {
+    const moved = body.op === "delete" ? -(res.index < editIndex) : body.op === "update" ? 0 : +(res.index <= editIndex);
+    setMatches(res, moved);
+  }
+  else if (res.conflict || res.readonly) await load();
+  return res;
+}
+
+async function submit() {
+  if ($("save").disabled) return;
+  const s = T();
+  const old = matches[editIndex];
+  // خانة لم يلمسها المستخدم تُحفظ بقيمتها الأصلية، لا بما بدّلته الخانة من نهايات الأسطر
+  const value = key => old && $(key).value === base[key] ? old[key] : $(key).value;
+  const trigger = value("trigger"), replace = value("replace");
+  const missing = !trigger.trim() ? "trigger" : !replace ? "replace" : "";
+  if (missing) {
+    showError(missing === "trigger" ? s.needTrigger : s.needReplace);
+    $(missing).focus();
+    return;
+  }
+  if (trigger !== old?.trigger && matches.some(m => (m.triggers ?? [m.trigger]).includes(trigger))) {
+    showError(s.exists(iso(trigger)));
+    return;
+  }
+  showError("");
   $("save").disabled = true;
-  const ok = await persist(next, okText);
-  $("save").disabled = false;
-  if (ok) resetForm();
+  const res = await change({ op: old ? "update" : "add", index: editIndex, trigger, replace, word: $("word").checked });
+  $("save").disabled = !ready;
+  if (res.ok) {
+    resetForm();
+    showMsg(old ? s.saved : s.added(iso(trigger)), true);
+  } else {
+    showError(res.error);
+  }
   render();
+}
+
+function toForm(id) {
+  if ($(id).getBoundingClientRect().top < 0) window.scrollTo({ top: 0 });
+  $(id).focus({ preventScroll: true });
 }
 
 function startEdit(i) {
   editIndex = i;
-  $("trigger").value = matches[i].trigger;
-  $("replace").value = matches[i].replace;
-  $("save").textContent = T().saveEdit;
-  $("cancel").hidden = false;
-  checkWarn();
+  fill(matches[i]);
+  showError("");
+  showMode();
   render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  $("replace").focus();
+  toForm("replace");
 }
 
 function resetForm() {
   editIndex = -1;
-  $("trigger").value = "";
-  $("replace").value = "";
-  $("save").textContent = T().add;
-  $("cancel").hidden = true;
-  checkWarn();
-  $("trigger").focus();
+  fill({});
+  showError("");
+  showMode();
+  toForm("trigger");
+}
+
+// يسأل قبل أن يضيع ما كُتب
+function guard(next) {
+  if (!dirty()) return next();
+  $("discard").onclick = () => { $("leave").close(); next(); };
+  $("leave").showModal();
 }
 
 async function remove(i) {
-  const s = T();
-  if (!confirm(s.confirmDel(matches[i].trigger))) return;
-  const next = matches.filter((_, j) => j !== i);
-  if (await persist(next, s.deleted)) {
-    if (editIndex === i) resetForm();
-    else if (editIndex > i) editIndex--;
-  }
+  // النقرة الثانية من نقر مزدوج تقع على الصف التالي بعد أن صعد، فلا تحذفه
+  if (Date.now() - deletedAt < 500) return;
+  deletedAt = Date.now();
+  const s = T(), trigger = matches[i].trigger;
+  const res = await change({ op: "delete", index: i });
   render();
+  if (!res.ok) return showMsg(res.error, false);
+  $("msg").hidden = true;
+  deleted = trigger;
+  $("undoText").textContent = s.deleted(iso(deleted));
+  $("undoBar").hidden = false;
+  $("undo").focus({ preventScroll: true });
+}
+
+async function undo() {
+  const res = await change({ op: "undo" });
+  render();
+  if (!res.ok) return showMsg(res.error, false);
+  $("undoBar").hidden = true;
+  const repeated = matches.some((m, i) => i !== res.index && (m.triggers ?? [m.trigger]).includes(deleted));
+  showMsg(T().restored(iso(deleted)) + (repeated ? ". " + T().warnDup : ""), !repeated);
+  ($("list").querySelector(`[data-index="${res.index}"] button`) ?? $("search")).focus();
 }
 
 async function load() {
   const res = await api("/api/matches");
-  $("file").textContent = res.file;
-  if (res.ok) {
-    matches = res.matches;
-  } else {
-    readonly = true;
-    $("save").disabled = true;
-    showMsg(T().readonly(res.error), false);
-  }
+  if (res.file) $("file").textContent = res.file;
+  ready = res.ok && Array.isArray(res.matches);
+  if (ready) setMatches(res);
+  else $("bannerText").textContent = res.readonly ? T().readonly(res.error) : res.error || T().badReply;
+  $("banner").hidden = ready;
+  showMode();
   render();
 }
 
 $("lang").onclick = () => {
   lang = lang === "ar" ? "en" : "ar";
-  try { localStorage.setItem("lang", lang); } catch (e) {}
+  api("/api/lang", { lang });
   $("msg").hidden = true;
+  showError("");
   applyLang();
-  if (readonly) load();  // رسالة الخطأ تأتي من البرنامج فنطلبها باللغة الجديدة
+  if (!ready) load();  // رسالة الخطأ تأتي من البرنامج فنطلبها باللغة الجديدة
 };
 $("save").onclick = submit;
+$("retry").onclick = load;
 $("cancel").onclick = () => { resetForm(); render(); };
-$("trigger").oninput = checkWarn;
+$("stay").onclick = () => $("leave").close();
+$("undo").onclick = undo;
+$("undoClose").onclick = () => { $("undoBar").hidden = true; $("search").focus({ preventScroll: true }); };
+$("toForm").onclick = () => toForm(editIndex >= 0 ? "replace" : "trigger");
+$("trigger").oninput = $("word").onchange = checkWarn;
+$("search").oninput = render;
 document.addEventListener("keydown", e => {
+  if ($("leave").open) return;
   if (e.key === "Enter" && e.ctrlKey) { e.preventDefault(); submit(); }
-  if (e.key === "Escape" && editIndex >= 0) { resetForm(); render(); }
+  if (e.key === "Escape" && editIndex >= 0) guard(() => { resetForm(); render(); });
 });
 $("trigger").addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.ctrlKey) { e.preventDefault(); $("replace").focus(); }
 });
+window.addEventListener("beforeunload", e => { if (dirty()) e.preventDefault(); });
+new IntersectionObserver(([entry]) => {
+  $("toForm").hidden = entry.isIntersecting;
+}).observe($("save"));
+// التنقل بلوحة المفاتيح يوقف الصف تحت النموذج المثبّت لا خلفه، وارتفاعه يتغير مع التنبيهات
+new ResizeObserver(() => {
+  const pinned = getComputedStyle($("form")).position === "sticky";
+  document.documentElement.style.scrollPaddingTop = pinned ? $("form").offsetHeight + 8 + "px" : "";
+}).observe($("form"));
 
 applyLang();
-setInterval(() => api("/api/ping").catch(() => {}), 2000);
+setInterval(() => api("/api/ping"), 2000);
 load().then(() => $("trigger").focus());
 </script>
 </body>
